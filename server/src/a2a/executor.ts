@@ -10,6 +10,17 @@ import type { Message } from '@a2a-js/sdk';
 import type { MCPServer } from '../mcp/mcp-server.js';
 import type { MCPTool } from '../types/index.js';
 
+const DEFAULT_OPENAI_MODEL = 'gpt-4o-mini';
+const DEFAULT_OPENAI_REQUEST_CONFIG = {
+  temperature: 0.3
+};
+
+const OPENAI_MODEL_REQUEST_CONFIG: Record<string, Partial<typeof DEFAULT_OPENAI_REQUEST_CONFIG>> = {
+  'gpt-5': { temperature: 1 },
+  'gpt-5-mini': { temperature: 1 },
+  'gpt-5-nano': { temperature: 1 }
+};
+
 export class AgentExecutor implements IAgentExecutor {
   private openai: OpenAI;
   private mcpServer: MCPServer;
@@ -201,14 +212,20 @@ If the request requires only ONE tool, respond with this JSON format:
 
 Always return valid JSON.`;
 
+    const model = process.env.OPENAI_MODEL || DEFAULT_OPENAI_MODEL;
+    const modelConfig = {
+      ...DEFAULT_OPENAI_REQUEST_CONFIG,
+      ...OPENAI_MODEL_REQUEST_CONFIG[model]
+    };
+
     const response = await this.openai.chat.completions.create({
-      model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+      model,
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: userMessage }
       ],
       response_format: { type: 'json_object' },
-      temperature: 0.3
+      ...modelConfig
     });
 
     const content = response.choices[0]?.message?.content;

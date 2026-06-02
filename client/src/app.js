@@ -176,7 +176,7 @@ class A2ASDKClient {
             };
 
             // Send using official SDK client.sendMessage()
-            const response = await this.client.sendMessage(message);
+            const response = await this.client.sendMessage({ message });
 
             this.log('info', `📨 Response received from SDK`);
             console.log('Full SDK response:', response);
